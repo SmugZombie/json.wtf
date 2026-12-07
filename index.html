@@ -1,29 +1,142 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <meta charset="utf-8">
-
-    <link rel="stylesheet" href="css/screen.css" type="text/css" media="screen, projection">
-    <link href="css/jquery-linedtextarea.css" type="text/css" rel="stylesheet">
-    <link href="data:image/x-icon;base64,AAABAAEAEBAQAAEABAAoAQAAFgAAACgAAAAQAAAAIAAAAAEABAAAAAAAgAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAVFFOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABEQAREAAAABEAAAARAAAAEQAAABEAAAARAAAAEQAAABEAAAARAAABEAAAAAEQABEAAAAAABEAEQAAAAAAEQABEAAAAAEQAAARAAAAEQAAABEAAAARAAAAEQAAABEAAAARAAAAEQAAAAERABEQAAAAAAAAAAAAD//wAA8Y8AAOfnAADn5wAA5+cAAOfnAADP8wAAn/kAAJ/5AADP8wAA5+cAAOfnAADn5wAA5+cAAPGPAAD//wAA" rel="icon" type="image/x-icon" />
-</head>
-    <body>
-        <input type="hidden" id="reformat" value="1" />
-        <input type="hidden" id="compress" value="0" />
-        <div id="json-composite-placeholder">
-        <div id="results_header" class="hide">
-            <h3>
-                Results <img title="Loading..." class="reset" alt="Loading" src="images/loadspinner.gif" id="loadSpinner" name="loadSpinner">
-            </h3>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>json.wtf: validate, format, diff and convert JSON</title>
+    <meta name="description" content="Validate, format, minify, diff and convert JSON. Runs in your browser." />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="json.wtf home">
+          <img src="/favicon.svg" alt="" width="22" height="22" />
+          <span>json<span class="brand-dot">.wtf</span></span>
+        </a>
+        <nav class="views" role="tablist" aria-label="View">
+          <button type="button" role="tab" data-view="edit" aria-selected="true">Edit</button>
+          <button type="button" role="tab" data-view="tree" aria-selected="false">Tree</button>
+          <button type="button" role="tab" data-view="compare" aria-selected="false">Compare</button>
+        </nav>
+        <div class="topbar-right">
+          <label class="setting" title="Indentation used when formatting">
+            Indent
+            <select id="indent">
+              <option value="2">2 spaces</option>
+              <option value="4">4 spaces</option>
+              <option value="tab">Tab</option>
+            </select>
+          </label>
+          <label class="setting check" title="Pretty-print valid JSON when you press Validate">
+            <input type="checkbox" id="formatOnValidate" checked />
+            Format on validate
+          </label>
+          <button type="button" class="ghost" id="themeBtn" title="Switch theme">Theme</button>
+          <button type="button" class="ghost icon-btn" id="helpBtn" title="Tips and shortcuts" aria-label="Tips and shortcuts">?</button>
         </div>
-	
-        <script src="js/main.js"></script>
-        <script src="js/jsl.format.js"></script>
-        <script src="js/jsl.parser.js"></script>
-	<script src='js/minify.json.js'></script>
-	<script src='js/json2xml.js'></script>
-	<script src='js/xml2json.js'></script>
-        </body>
-</html>
+      </header>
 
+      <div class="toolbar" role="toolbar" aria-label="Actions">
+        <div class="group">
+          <button type="button" class="primary" data-action="validate" title="Validate (Ctrl/⌘ + Enter). Paste a URL to load it first.">Validate</button>
+          <button type="button" data-action="format" title="Pretty-print (Shift + Alt + F)">Format</button>
+          <button type="button" data-action="minify" title="Remove whitespace and comments">Minify</button>
+          <button type="button" data-action="sort" title="Sort object keys alphabetically, recursively">Sort keys</button>
+        </div>
+        <div class="group">
+          <button type="button" data-action="json2xml" title="Convert JSON to XML">JSON → XML</button>
+          <button type="button" data-action="xml2json" title="Convert XML to JSON">XML → JSON</button>
+        </div>
+        <div class="group">
+          <button type="button" data-action="open" title="Open a file (Ctrl/⌘ + O), or drop one on the editor">Open</button>
+          <button type="button" data-action="save" title="Download (Ctrl/⌘ + S)">Save</button>
+          <button type="button" data-action="copy" title="Copy to clipboard">Copy</button>
+          <button type="button" data-action="share" title="Copy a link that contains this document">Share link</button>
+        </div>
+        <div class="group compare-only">
+          <button type="button" class="primary" data-action="diff" title="Validate both sides and show the differences">Diff</button>
+          <button type="button" data-action="swap" title="Swap left and right">Swap</button>
+        </div>
+        <div class="group end">
+          <button type="button" class="danger" data-action="clear" title="Clear the document (undo with Ctrl/⌘ + Z)">Clear</button>
+        </div>
+      </div>
+
+      <main class="workspace" id="workspace" data-view="edit">
+        <section class="pane pane-a" id="paneA">
+          <header class="pane-head compare-only"><span>Left</span><span class="pane-file" id="fileA"></span></header>
+          <div class="editor-host" id="editorA"></div>
+        </section>
+        <section class="pane pane-b" id="paneB">
+          <header class="pane-head"><span>Right</span><span class="pane-file" id="fileB"></span></header>
+          <div class="editor-host" id="editorB"></div>
+        </section>
+        <section class="pane pane-tree" id="paneTree" aria-label="Tree view">
+          <div class="tree-host" id="treeHost" tabindex="0"></div>
+        </section>
+        <section class="pane pane-diff" id="paneDiff" aria-label="Differences">
+          <header class="diff-head">
+            <strong id="diffTitle">Differences</strong>
+            <label class="setting check"><input type="checkbox" id="ignoreOrder" checked /> Ignore key order</label>
+            <span class="spacer"></span>
+            <button type="button" id="diffBack">Back to editors</button>
+          </header>
+          <div class="diff-body">
+            <div class="merge-host" id="mergeHost"></div>
+            <aside class="changes" id="changes" aria-label="List of changes"></aside>
+          </div>
+        </section>
+      </main>
+
+      <footer class="statusbar">
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+        <div class="stats" id="stats"></div>
+        <div class="cursor" id="cursor"></div>
+        <a class="company" href="https://omnilabs.llc" target="_blank" rel="noopener">OmniLabs LLC</a>
+      </footer>
+    </div>
+
+    <input type="file" id="fileInput" accept=".json,.jsonc,.geojson,.xml,.txt,application/json,text/*" hidden />
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <div class="drop-overlay" id="dropOverlay" hidden><span>Drop a file to open it</span></div>
+
+    <dialog id="helpDialog" aria-labelledby="helpTitle">
+      <form method="dialog">
+        <header>
+          <h2 id="helpTitle">Tips and shortcuts</h2>
+          <button class="ghost icon-btn" aria-label="Close">×</button>
+        </header>
+        <h3>Loading data</h3>
+        <ul>
+          <li>Paste JSON or XML, open a file, or drop a file anywhere on the page.</li>
+          <li>Paste a URL (<code>https://…</code>) and press <b>Validate</b> to load it.</li>
+          <li>Link straight to a URL: <code>json.wtf/#https://api.example.com/data.json</code></li>
+        </ul>
+        <h3>Shortcuts</h3>
+        <table class="keys">
+          <tr><td><kbd>Ctrl/⌘</kbd> + <kbd>Enter</kbd></td><td>Validate</td></tr>
+          <tr><td><kbd>Shift</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd></td><td>Format</td></tr>
+          <tr><td><kbd>Ctrl/⌘</kbd> + <kbd>S</kbd> / <kbd>O</kbd></td><td>Save / open a file</td></tr>
+          <tr><td><kbd>Ctrl/⌘</kbd> + <kbd>F</kbd></td><td>Search and replace</td></tr>
+          <tr><td><kbd>Ctrl/⌘</kbd> + <kbd>Shift</kbd> + <kbd>[</kbd> / <kbd>]</kbd></td><td>Fold / unfold</td></tr>
+          <tr><td><kbd>Tab</kbd></td><td>Indent (press <kbd>Esc</kbd> first to move focus out)</td></tr>
+        </table>
+        <h3>Good to know</h3>
+        <ul>
+          <li>Formatting keeps every number exactly as written, so IDs larger than 2<sup>53</sup> are never rounded.</li>
+          <li>Minify also removes <code>//</code> and <code>/* */</code> comments.</li>
+          <li>Duplicate keys are flagged as warnings: most parsers silently keep the last one.</li>
+          <li>Compare ignores key order by default; turn that off in the diff view.</li>
+          <li>Click any node in the Tree view to see its path and jump to it in the editor.</li>
+        </ul>
+        <h3>Privacy</h3>
+        <p>Validation, formatting and conversion all run in your browser. Share links keep the document in the part of the URL after <code>#</code>, which browsers never send to a server. Only URLs you ask to load go through the json.wtf server, which fetches them and does not store them.</p>
+        <p class="credits">Started life as a fork of Arc90's JSON Lint.</p>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
