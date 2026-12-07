@@ -3,9 +3,6 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-# Footer link to the company site, baked into the client at build time.
-ARG VITE_COMPANY_URL=""
-ENV VITE_COMPANY_URL=$VITE_COMPANY_URL
 RUN npm run build
 
 FROM node:24-alpine

@@ -39,18 +39,16 @@ npm start          # serves dist/ and the /api/fetch proxy
 ### Docker Compose
 
 ```sh
-cp .env.example .env      # set COMPANY_URL, PUBLISH_PORT, TRUST_PROXY
+cp .env.example .env      # set PUBLISH_PORT, TRUST_PROXY
 docker compose up -d --build
 ```
 
 The container runs as a non-root user with a read-only filesystem, all Linux capabilities dropped, a 256 MB memory limit and a health check on `/healthz`. Behind a reverse proxy, set `TRUST_PROXY=1` and publish the port only to the proxy.
 
-`COMPANY_URL` is the link for "OmniLabs LLC" in the footer. It is baked into the client at build time, so rebuild after changing it (`docker compose up -d --build`). If empty, the name is shown without a link.
-
 Plain Docker:
 
 ```sh
-docker build --build-arg VITE_COMPANY_URL=https://… -t json-wtf .
+docker build -t json-wtf .
 docker run -p 8080:8080 json-wtf
 ```
 
@@ -61,7 +59,6 @@ The client also works as plain static files (`dist/`) without the server. URL lo
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `PORT` | `8080` | Listen port |
-| `VITE_COMPANY_URL` | empty | Footer link for OmniLabs LLC (build time) |
 | `HOST` | `0.0.0.0` | Listen address |
 | `TRUST_PROXY` | off | Set to `1` behind a reverse proxy so rate limiting uses `X-Forwarded-For` |
 | `RATE_LIMIT_PER_MIN` | `30` | URL fetches per client IP per minute (`0` disables) |

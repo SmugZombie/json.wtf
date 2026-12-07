@@ -719,10 +719,6 @@ async function loadFromHash(): Promise<void> {
   }
 }
 
-// Footer company link: the URL is set at build time (VITE_COMPANY_URL); without one the name shows as plain text.
-const companyUrl = import.meta.env.VITE_COMPANY_URL as string | undefined;
-if (companyUrl && /^https?:\/\//.test(companyUrl)) $<HTMLAnchorElement>('#companyLink').href = companyUrl;
-
 window.addEventListener('hashchange', () => void loadFromHash());
 setStatus('idle', 'Paste JSON, XML or a URL, then press Validate.');
 updateCursor(editorA);

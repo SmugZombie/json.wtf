@@ -1,10 +1,6 @@
 services:
   json-wtf:
-    build:
-      context: .
-      args:
-        # Footer link for "OmniLabs LLC". Leave empty to show the name without a link.
-        VITE_COMPANY_URL: ${COMPANY_URL:-}
+    build: .
     image: json-wtf:latest
     restart: unless-stopped
     ports:
