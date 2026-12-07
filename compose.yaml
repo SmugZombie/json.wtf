@@ -1,0 +1,37 @@
+services:
+  json-wtf:
+    build:
+      context: .
+      args:
+        # Footer link for "OmniLabs LLC". Leave empty to show the name without a link.
+        VITE_COMPANY_URL: ${COMPANY_URL:-}
+    image: json-wtf:latest
+    restart: unless-stopped
+    ports:
+      - "${PUBLISH_PORT:-8080}:8080"
+    environment:
+      PORT: 8080
+      # Set to 1 when a reverse proxy (Traefik, nginx, Caddy) sits in front, so
+      # rate limiting sees the real client IP from X-Forwarded-For.
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      RATE_LIMIT_PER_MIN: ${RATE_LIMIT_PER_MIN:-30}
+      FETCH_MAX_BYTES: ${FETCH_MAX_BYTES:-10485760}
+      FETCH_TIMEOUT_MS: ${FETCH_TIMEOUT_MS:-10000}
+      FETCH_ALLOWED_PORTS: ${FETCH_ALLOWED_PORTS:-80,443,8080,8443}
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          memory: 256M

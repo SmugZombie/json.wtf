@@ -1,0 +1,41 @@
+{
+  "name": "json-wtf",
+  "version": "2.0.0",
+  "description": "Validate, format, diff and convert JSON in the browser.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "node --watch-path=server server/index.ts --dev",
+    "build": "vite build",
+    "start": "node server/index.ts",
+    "preview": "npm run build && npm start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "ipaddr.js": "^2.5.0",
+    "sirv": "^3.0.2"
+  },
+  "devDependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/lang-xml": "^6.1.0",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/merge": "^6.13.0",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
+    "@lezer/highlight": "^1.2.5",
+    "@types/node": "^26.6.11",
+    "codemirror": "^6.0.2",
+    "fast-xml-parser": "^5.12.1",
+    "jsonc-parser": "^3.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^4.1.12"
+  }
+}
